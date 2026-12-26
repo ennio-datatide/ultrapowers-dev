@@ -66,11 +66,11 @@ async def analyze(system: str, text: str) -> str:
     async with SEMAPHORE:
         try:
             resp = await client.messages.create(
-                model="claude-sonnet-4-20250514", max_tokens=512,
+                model="claude-sonnet-5-6", max_tokens=16000,
                 system=system,
                 messages=[{"role": "user", "content": text}],
             )
-            return resp.content[0].text
+            return "".join(b.text for b in resp.content if b.type == "text")
         except Exception as e:
             return f"ERROR: {e}"
 

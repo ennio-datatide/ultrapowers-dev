@@ -93,7 +93,7 @@ def search_docs(query: str, max_results: int = 5) -> str:
 messages = [{"role": "user", "content": "How do I set up authentication?"}]
 
 response = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=1024, tools=tools, messages=messages,
+    model="claude-sonnet-5-6", max_tokens=16000, tools=tools, messages=messages,
 )
 
 # Handle tool calls
@@ -108,9 +108,9 @@ if response.stop_reason == "tool_use":
 
     # Model interprets the search results
     final = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024, tools=tools, messages=messages,
+        model="claude-sonnet-5-6", max_tokens=16000, tools=tools, messages=messages,
     )
-    print(final.content[0].text)
+    print("".join(b.text for b in final.content if b.type == "text"))
 ```
 
 ## Common Pitfalls

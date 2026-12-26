@@ -75,10 +75,10 @@ client = anthropic.Anthropic()
 
 def call_agent(system: str, messages: list) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
+        model="claude-sonnet-5-6", max_tokens=16000,
         system=system, messages=messages,
     )
-    return resp.content[0].text
+    return "".join(b.text for b in resp.content if b.type == "text")
 
 personas = [
     "You advocate for microservices. Argue honestly but push for this approach.",

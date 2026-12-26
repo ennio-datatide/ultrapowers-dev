@@ -70,19 +70,19 @@ client = anthropic.Anthropic()
 
 def call_worker(system_prompt: str, task: str) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=2048,
+        model="claude-sonnet-5-6", max_tokens=16000,
         system=system_prompt,
         messages=[{"role": "user", "content": task}],
     )
-    return resp.content[0].text
+    return "".join(b.text for b in resp.content if b.type == "text")
 
 # Orchestrator decomposes
 plan_resp = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=2048,
+    model="claude-sonnet-5-6", max_tokens=16000,
     system="You decompose code review tasks. Return JSON: {\"subtasks\": [{\"type\": \"logic\"|\"style\"|\"security\", \"instructions\": \"...\"}]}",
     messages=[{"role": "user", "content": f"Review this diff:\n{diff}"}],
 )
-plan = json.loads(plan_resp.content[0].text)
+plan = json.loads("".join(b.text for b in plan_resp.content if b.type == "text"))
 
 # Dispatch to specialized workers
 workers = {
@@ -94,11 +94,11 @@ results = {s["type"]: call_worker(workers[s["type"]], s["instructions"]) for s i
 
 # Synthesize
 final = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=2048,
+    model="claude-sonnet-5-6", max_tokens=16000,
     system="Combine these review findings into a single actionable review. Flag any contradictions.",
     messages=[{"role": "user", "content": json.dumps(results)}],
 )
-print(final.content[0].text)
+print("".join(b.text for b in final.content if b.type == "text"))
 ```
 
 ## Common Pitfalls

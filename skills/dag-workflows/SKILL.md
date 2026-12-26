@@ -76,11 +76,11 @@ client = anthropic.AsyncAnthropic()
 
 async def run_node(system: str, prompt: str) -> str:
     resp = await client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
+        model="claude-sonnet-5-6", max_tokens=16000,
         system=system,
         messages=[{"role": "user", "content": prompt}],
     )
-    return resp.content[0].text
+    return "".join(b.text for b in resp.content if b.type == "text")
 
 async def run_dag(user_input: str):
     # Step A: analyze input

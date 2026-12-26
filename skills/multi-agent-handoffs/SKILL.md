@@ -83,19 +83,19 @@ agents = {
 
 def route(message: str, current: str | None) -> str:
     resp = client.messages.create(
-        model="claude-haiku-3-20250317", max_tokens=50,
+        model="claude-haiku-5-5", max_tokens=1024, output_config={"effort": "low"},
         system="Classify the user message into: billing, technical, or general. Return only the category name.",
         messages=[{"role": "user", "content": message}],
     )
-    return resp.content[0].text.strip().lower()
+    return "".join(b.text for b in resp.content if b.type == "text").strip().lower()
 
 def respond(agent_name: str, messages: list) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
+        model="claude-sonnet-5-6", max_tokens=16000,
         system=agents[agent_name],
         messages=messages,
     )
-    return resp.content[0].text
+    return "".join(b.text for b in resp.content if b.type == "text")
 
 # Conversation loop
 current_agent = None
