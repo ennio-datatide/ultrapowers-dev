@@ -66,8 +66,8 @@ messages = [{"role": "user", "content": "Find the bug in main.py and explain it.
 
 for _ in range(20):  # turn budget
     response = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=4096,
+        model="claude-sonnet-5-6",
+        max_tokens=16000,
         tools=tools,
         messages=messages,
     )
@@ -83,7 +83,7 @@ for _ in range(20):  # turn budget
     else:
         break
 
-print(response.content[0].text)
+print("".join(b.text for b in response.content if b.type == "text"))
 ```
 
 ## Common Pitfalls
