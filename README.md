@@ -8,13 +8,12 @@
 <h1 align="center">Ultrapowers Dev</h1>
 
 <p align="center">
-  <strong>55 development skills for your coding agents.</strong><br/>
-  Language best practices for 13 languages, 12 framework patterns, 7 agentic patterns, and architecture fundamentals.<br/>
+  <strong>Development skills for your coding agent.</strong><br/>
+  Programming languages, frameworks, architecture, testing and AI agents.<br/>
   Companion plugin to <a href="https://github.com/ennio-datatide/ultrapowers">Ultrapowers</a>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ennio-datatide/ultrapowers-dev/releases"><img alt="Version" src="https://img.shields.io/badge/plugin-v1.2.0-6d28d9?style=flat-square"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/ennio-datatide/ultrapowers-dev?color=6d28d9&style=flat-square"></a>
   <a href="https://github.com/ennio-datatide/ultrapowers-dev/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ennio-datatide/ultrapowers-dev?color=6d28d9&style=flat-square"></a>
   <a href="https://github.com/ennio-datatide/ultrapowers-dev/pulls"><img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-6d28d9?style=flat-square"></a>
@@ -29,23 +28,21 @@
 
 ---
 
-## How it works
+## How It Works
 
-These skills give your coding agent deep expertise across languages, frameworks, and architectural patterns. When your agent encounters a React component, a FastAPI endpoint, or a Rust service, it automatically applies the right patterns and best practices.
+Your agent opens a skill when the work calls for it. A React component, a FastAPI endpoint and a Rust service each have their own, and there is no command to remember. The plugin works alone, or next to [Ultrapowers](https://github.com/ennio-datatide/ultrapowers), which uses these skills in its plans.
 
-Each skill is self-contained and triggers automatically when relevant. No special commands needed — your agent just has development superpowers.
-
-## Example
+### Example
 
 > "Refactor our Express API to FastAPI."
 
-The agent automatically applies express-patterns to understand the existing code, python-best-practices and fastapi-patterns for the migration, api-design for endpoint conventions, error-handling for proper Result patterns, and testing-tdd to ensure every endpoint has coverage before and after the switch.
+The agent reads the existing code with `express-patterns`, moves it with `python-best-practices` and `fastapi-patterns`, keeps the endpoints consistent with `api-design`, and covers them with tests through `testing-tdd`.
 
 ## Installation
 
 ### Claude Code (via Ultrapowers Marketplace)
 
-Register the marketplace first (one time):
+Add the marketplace once:
 
 ```bash
 /plugin marketplace add ennio-datatide/ultrapowers
@@ -61,15 +58,16 @@ Then install:
 
 ```bash
 git clone https://github.com/ennio-datatide/ultrapowers-dev.git
+claude --plugin-dir ./ultrapowers-dev
 ```
 
 ### Verify Installation
 
-Start a new session and ask for something that should trigger a skill (for example, "build a FastAPI endpoint" or "review this React component"). The agent should automatically invoke the relevant skill.
+Start a new session and ask for something like "build a FastAPI endpoint" or "review this React component". The agent should open the matching skill.
 
 ## What's Inside
 
-### Category Skills (14) — Language-Agnostic
+### For Any Language
 
 | Skill | What it covers |
 |-------|---------------|
@@ -88,7 +86,7 @@ Start a new session and ask for something that should trigger a skill (for examp
 | `ci-cd` | Pipeline design, deployment strategies, rollback |
 | `type-safety` | Type systems, generics, contracts, strict checking |
 
-### Language Best Practices (13) — One Per Language
+### Languages
 
 | Skill | Language | Ecosystem |
 |-------|----------|-----------|
@@ -107,26 +105,24 @@ Start a new session and ask for something that should trigger a skill (for examp
 | `c-cpp-best-practices` | C / C++ | CMake, systems programming |
 | `sql-best-practices` | SQL | PostgreSQL, MySQL, SQLite |
 
-### Framework Patterns (12) — Gap Fillers
+### Frameworks
 
-Frameworks where no official skill exists. Each language skill points to these.
-
-| Skill | Framework | Why we wrote it |
+| Skill | Framework | Goes well with |
 |-------|-----------|----------------|
-| `fastapi-patterns` | FastAPI | Only partial community skill existed |
-| `django-patterns` | Django | No official skill — major gap |
-| `flask-patterns` | Flask | No official skill |
-| `express-patterns` | Express.js | No official skill |
-| `rails-patterns` | Ruby on Rails | No official skill — major gap |
-| `angular-patterns` | Angular | No official skill — major gap |
-| `laravel-patterns` | Laravel | Only an external plugin existed |
-| `nestjs-patterns` | NestJS | Partial community skill, low quality |
-| `nextjs-patterns` | Next.js | Complements [vercel-labs/next-skills](https://github.com/vercel-labs/next-skills) |
-| `spring-boot-patterns` | Spring Boot | Complements [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| `supabase-patterns` | Supabase | Complements [supabase/agent-skills](https://github.com/supabase/agent-skills) |
-| `tailwind-patterns` | Tailwind CSS | Complements community skill |
+| `fastapi-patterns` | FastAPI |  |
+| `django-patterns` | Django |  |
+| `flask-patterns` | Flask |  |
+| `express-patterns` | Express.js |  |
+| `rails-patterns` | Ruby on Rails |  |
+| `angular-patterns` | Angular |  |
+| `laravel-patterns` | Laravel |  |
+| `nestjs-patterns` | NestJS |  |
+| `nextjs-patterns` | Next.js | [vercel-labs/next-skills](https://github.com/vercel-labs/next-skills) |
+| `spring-boot-patterns` | Spring Boot | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
+| `supabase-patterns` | Supabase | [supabase/agent-skills](https://github.com/supabase/agent-skills) |
+| `tailwind-patterns` | Tailwind CSS |  |
 
-### Agentic Patterns (7)
+### AI Agents
 
 | Skill | What it covers |
 |-------|---------------|
@@ -138,39 +134,39 @@ Frameworks where no official skill exists. Each language skill points to these.
 | `multi-agent-handoffs` | Routing between specialized agents |
 | `tool-calling` | Fundamental LLM tool calling pattern |
 
-### Frontend & Design (4)
+### Frontend and Design
 
-| Skill | Attribution |
-|-------|-------------|
-| `frontend-design` | Derived from [anthropics/skills](https://github.com/anthropics/skills) (Apache 2.0) |
-| `react-best-practices` | Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (MIT) |
-| `react-patterns` | Canonical React patterns for component design, hooks, and state |
-| `web-design-guidelines` | Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (MIT) |
+| Skill | What it covers |
+|-------|---------------|
+| `frontend-design` | Pages and components with a look of their own |
+| `react-best-practices` | Performance rules for React and Next.js |
+| `react-patterns` | Component design, hooks, and state |
+| `web-design-guidelines` | A review against Vercel's Web Interface Guidelines |
 
-### TUI Development (1)
+### Terminal Interfaces
 
 | Skill | What it covers |
 |-------|---------------|
 | `ratatui-patterns` | Ratatui app architecture (TEA), async event loops, tui-term PTY rendering, pane management, axum co-running, color theming, snapshot testing |
 
-### Plugin Development (1)
+### Plugins
 
 | Skill | What it covers |
 |-------|---------------|
 | `plugin-development` | Plugin structure, skill authoring, marketplace setup, versioning, multi-platform distribution |
 
-### Browser & E2E (2)
+### Browser and End-to-End Tests
 
 | Skill | What it covers |
 |-------|---------------|
 | `browser-automation` | Puppeteer, Playwright, headless browsers |
 | `e2e-testing` | End-to-end test strategies, selectors, CI integration |
 
-## Official Skills We Reference (Don't Duplicate)
+## Other Skills Worth Installing
 
-These frameworks have high-quality official skills — use those, not ours:
+These frameworks already have good skills elsewhere:
 
-| Framework | Official Skill |
+| Framework | Skill |
 |-----------|---------------|
 | React | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
 | Vue | [antfu/skills](https://github.com/antfu/skills) |
@@ -180,41 +176,10 @@ These frameworks have high-quality official skills — use those, not ours:
 | Supabase | [supabase/agent-skills](https://github.com/supabase/agent-skills) |
 | Playwright | [currents-dev/playwright-best-practices-skill](https://github.com/currents-dev/playwright-best-practices-skill) |
 
-## Attribution
-
-We believe in giving credit where it's due. Each skill has an attribution section:
-
-- **Original** — Written by Datatide, MIT licensed
-- **Inspired by [source]** — Our own implementation informed by another skill, with link
-- **Derived from [source]** — Modified version, original attribution and license preserved
-- **Forked from [source]** — Minimal changes, original license applies
-
-### Attribution by skill
-
-| Origin | Skills |
-|--------|--------|
-| Derived, Apache 2.0, tracks [anthropics/skills](https://github.com/anthropics/skills) `ca45fc4` (2026-10-28) | `frontend-design` |
-| Derived, MIT, tracks [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) `1a2c79d` (2026-10-27) | `react-best-practices`, `web-design-guidelines` |
-| Original, inspired by [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | `agent-loop`, `dag-workflows`, `multi-agent-debate`, `multi-agent-handoffs`, `orchestrator-workers`, `parallelization`, `tool-calling` |
-| Original, inspired by [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `typescript-best-practices` |
-| Original, inspired by [obra/superpowers](https://github.com/obra/superpowers) | `testing-tdd` |
-| Original, Datatide | Every other skill |
-
-Derived skills record their upstream commit in `metadata`, so the next audit can diff against it.
-
-### Credits
-
-- **[Anthropic](https://github.com/anthropics/skills)** (Apache 2.0) — `frontend-design`, derived; see its `LICENSE.txt`
-- **[Vercel](https://github.com/vercel-labs/agent-skills)** (MIT) — `react-best-practices` and `web-design-guidelines`, derived; `typescript-best-practices`, inspired
-- **[Jesse Vincent / obra](https://github.com/obra/superpowers)** (MIT) — `testing-tdd`, inspired
-- **[Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents)** — Inspired the seven agentic pattern skills
-- **[Supabase](https://github.com/supabase/agent-skills)** — Supabase patterns reference
-- **[antfu](https://github.com/antfu/skills)** — Vue/Vite/Vitest skills reference
-
 ## Companion Plugins
 
-- **[ultrapowers](https://github.com/ennio-datatide/ultrapowers)** — Core workflow engine (brainstorming → research → planning → implementation)
-- **[ultrapowers-business](https://github.com/ennio-datatide/ultrapowers-business)** — 38 business skills (marketing, compliance, finance, communication)
+- **[ultrapowers](https://github.com/ennio-datatide/ultrapowers)**: takes an idea from the first questions to finished, reviewed work
+- **[ultrapowers-business](https://github.com/ennio-datatide/ultrapowers-business)**: marketing, sales, finance and compliance
 
 ## Updating
 
@@ -230,15 +195,13 @@ Skills live directly in this repository. To contribute:
 2. Create a branch for your skill
 3. Submit a PR
 
-## License
+## Credits and License
 
-- **Original skills** — MIT License, Copyright (c) 2026 Datatide
-- **Derived/forked skills** — Original license preserved (noted in each skill)
+Made by [Ennio Maldonado](https://www.enniomaldonado.com) at [DataTide](https://datatide.io), under the [MIT License](LICENSE), except for the skills below, which keep their own.
 
-## Community
+| Skill | Comes from |
+|-------|------------|
+| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills), Apache 2.0, see its `LICENSE.txt` |
+| `react-best-practices`, `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT |
 
-Built by [Ennio Maldonado](https://www.enniomaldonado.com) at [DataTide](https://datatide.io).
-
-- **Docs**: https://datatide.io/ultrapowers
-- **Issues**: https://github.com/ennio-datatide/ultrapowers-dev/issues
-- **Course**: https://ultrapowers.dev
+`testing-tdd` was inspired by [Superpowers](https://github.com/obra/superpowers), `typescript-best-practices` by Vercel's skills, and the AI agent patterns by Anthropic's [Building effective agents](https://www.anthropic.com/research/building-effective-agents). Skills that come from elsewhere name the version they follow in their own file.
