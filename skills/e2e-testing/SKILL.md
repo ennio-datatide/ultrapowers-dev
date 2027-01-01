@@ -103,7 +103,7 @@ Never use fixed timeouts. Wait for:
 - Test the production build, not the development server: they can behave differently
 - On small CI machines use one worker (`workers: process.env.CI ? 1 : undefined`, as Playwright advises) and split the suite between machines: `--shard=1/3`, `2/3` and `3/3`. Each runs only its part, so all must pass
 - Limit each test (30s) and the whole run (`globalTimeout`)
-- `retries: 1` at most. A test that passes the second time is reported as flaky: find out why, don't count it as fine
+- `retries: 1` at most, with `failOnFlakyTests: true`, so a test that only passes the second time still fails the run. The retry is there to record what happened: find out why
 - Keep screenshots and traces of failures
 - On the live site, only look. Tests that sign up, buy or send run against a copy with test keys, or it really charges and sends
 

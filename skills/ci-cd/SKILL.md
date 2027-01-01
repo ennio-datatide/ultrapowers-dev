@@ -37,7 +37,7 @@ A good pipeline gives fast, reliable feedback on every change and deploys to pro
 | **Incremental builds** | Only rebuild what changed (monorepo tools, build caches) |
 | **Test splitting** | Distribute test suites across parallel runners |
 | **Fastest checks first** | But let test parts that run side by side all finish, to see everything that is wrong at once |
-| **Build once** | By default, build and test again from the merged commit, and publish that build. Reuse the one from the pull request only if the job that publishes checks the file itself: a signed proof of which pipeline and commit made it (on GitHub, [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), and that the merged code and build settings are identical |
+| **Build once** | By default, build and test again from the merged commit, and publish that build. Reuse the one from the pull request only if it was made by your own pipeline, from a branch of your own repository and never a stranger's copy, and the job that publishes checks that on the file itself: a signed proof of which pipeline and commit made it (on GitHub, [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), and that the merged code and build settings are identical |
 
 Never drop a test to save time. And look at how a check was passed: GitHub counts a skipped job as a success.
 
@@ -52,7 +52,7 @@ Never drop a test to save time. And look at how a check was passed: GitHub count
 
 **Default recommendation:** Blue-green for simplicity, canary when you need gradual rollout with metrics validation.
 
-**One small server is enough for no downtime,** if its memory fits both versions for a moment: start the new one next to the old one, wait until its health check answers and a real page opens, and send new visitors to it. Let the old one finish what it is serving, and only then stop it. If it never gets healthy, remove it, and nobody noticed.
+**One small server is enough for no downtime,** if its memory fits both versions for a moment: start the new one next to the old one, wait until its health check answers and a real page opens, and send new visitors to it. Let the old one finish what it is serving, and only then stop it. Keep its scripts and styles reachable for a while: a page that somebody opened before still asks for them. If it never gets healthy, remove it, and nobody noticed.
 
 ## Publish One Thing at a Time
 

@@ -48,14 +48,15 @@ class UserSchema(ma.Schema):
     email = ma.Email(required=True)
 
 user_schema = UserSchema()
-users_schema = UserSchema(many=True)
+# A list that anybody can open shows no emails
+public_users_schema = UserSchema(many=True, only=("id", "name"))
 
 users_bp = Blueprint("users", __name__)
 
 @users_bp.route("/", methods=["GET"])
 def list_users():
     users = User.query.all()
-    return jsonify(users_schema.dump(users))
+    return jsonify(public_users_schema.dump(users))
 
 @users_bp.route("/", methods=["POST"])
 def create_user():
@@ -142,8 +143,10 @@ def client(app):
     return app.test_client()
 
 def test_list_users(client):
+    client.post("/api/users/", json={"name": "Alice", "email": "alice@example.com"})
     resp = client.get("/api/users/")
     assert resp.status_code == 200
+    assert [set(user) for user in resp.get_json()] == [{"id", "name"}]  # no emails
 
 def test_create_user(client):
     resp = client.post("/api/users/", json={"name": "Alice", "email": "alice@example.com"})

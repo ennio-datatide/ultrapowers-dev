@@ -57,8 +57,8 @@ While a new version goes live, the old one is still running, and you may have to
 | Add column | Nullable, or with a fixed default. A default that differs per row (a random id) rewrites the whole table |
 | Fill old rows | In a separate step after the schema change, in small batches, each saved on its own |
 | Make a column required | First every version that runs, or that you may go back to, must always fill it. A default doesn't help code that writes `NULL` itself. Then fill old rows, add `CHECK (col IS NOT NULL) NOT VALID`, and `VALIDATE CONSTRAINT` in another step. `NOT VALID` already refuses new `NULL`s. Blank text needs its own rule |
-| Remove column | First release: stop reading it. Second: if it's required, give it a default, and stop writing it. Third, once you won't go back to the older ones: drop it |
-| Rename column | Add new, write both, copy old rows, move readers, then retire the old one as in "Remove column": give it a default if it's required, stop writing it, and drop it once you won't go back to a version that uses it |
+| Remove column | First release: stop reading it. Second: if it's required, let it be empty (`DROP NOT NULL`) or give it a default, and stop writing it. If its values can't repeat, a fixed default fails on the second row, so let it be empty. Third, once you won't go back to the older ones: drop it |
+| Rename column | Add new, write both, copy old rows, move readers, then retire the old one as in "Remove column": free it if it's required, stop writing it, and drop it once you won't go back to a version that uses it |
 | Add index | `CREATE INDEX CONCURRENTLY`, in a migration without a transaction. If it fails, drop the invalid index it leaves and try again |
 
 **Limit how long a schema change may wait and run.** One that waits for a busy table makes everybody behind it wait too, and the site stops. PostgreSQL, invented example:

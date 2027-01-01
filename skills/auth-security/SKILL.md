@@ -83,7 +83,7 @@ min-release-age=7
 
 Exact versions, no code run by the install itself, and nothing younger than 7 days, because bad versions are often found within days. Use the current npm: old ones ignore the last line. The wait counts when npm chooses versions (`npm install`, `npm update`). `npm ci` installs what the lockfile already says, so read changes to the lockfile. `ignore-scripts` also skips your own `pre` and `post` scripts (`pretest`, `prebuild`), so call those by name. If a package can't work without its install script, read it, replace that line with `strict-allow-scripts=true`, and list under `allowScripts` in `package.json` every package that has one: `true` for those you allow, `false` for the rest. One that isn't listed stops the install. With `ignore-scripts` on, that list does nothing.
 
-**Security fixes don't wait.** Let only that package skip the wait, and install the repaired version. Invented example: `npm install some-package@1.2.3 --min-release-age-exclude=some-package`.
+**Security fixes don't wait.** Let only that package skip the wait, and install the repaired version. Invented example: `npm install some-package@1.2.3 --min-release-age-exclude=some-package`. That repairs a package you installed yourself. If another one brought it, update that one, or force the repaired version with `overrides` in `package.json`. Then `npm ls some-package` must show no old copy.
 
 ## Common Mistakes
 
