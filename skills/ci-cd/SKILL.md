@@ -37,7 +37,7 @@ A good pipeline gives fast, reliable feedback on every change and deploys to pro
 | **Incremental builds** | Only rebuild what changed (monorepo tools, build caches) |
 | **Test splitting** | Distribute test suites across parallel runners |
 | **Fastest checks first** | But let test parts that run side by side all finish, to see everything that is wrong at once |
-| **Build once** | Build and test in the pull request, and publish that same build only if it comes from your own pipeline and a branch of your own repository, and the merged code and build settings are identical. With any doubt, test and build again |
+| **Build once** | By default, build and test again from the merged commit, and publish that build. Reuse the one from the pull request only if the job that publishes checks the file itself: a signed proof of which pipeline and commit made it (on GitHub, [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), and that the merged code and build settings are identical |
 
 Never drop a test to save time. And look at how a check was passed: GitHub counts a skipped job as a success.
 

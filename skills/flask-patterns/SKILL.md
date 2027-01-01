@@ -122,6 +122,8 @@ project/
 
 ## Testing
 
+The people in it are invented.
+
 ```python
 import pytest
 from app import create_app

@@ -77,7 +77,7 @@ app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
 ### Authentication
 
-`@nestjs/authentication` (NestJS 12) adds a guard to every route. The token's signature, expiry, issuer and audience are checked before `validate()` runs. That a request has an `Authorization` header proves nothing: anybody can send one.
+`@nestjs/authentication` (NestJS 12) adds a guard to every route. The token's signature, expiry, issuer and audience are checked before `validate()` runs. That a request has an `Authorization` header proves nothing: anybody can send one. Invented example:
 
 ```typescript
 import { AuthenticationModule, AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from "@nestjs/authentication";

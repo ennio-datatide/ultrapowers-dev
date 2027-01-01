@@ -46,7 +46,7 @@ Each cycle: 1-5 minutes. Longer means your step is too big.
 ## Tests That Need a Database
 
 - **One database for each run.** Start it in Docker and delete it at the end. A run that is killed can't tidy up, so label what you start with its run. The next run deletes what has a label and whose run has ended, and nothing else: another run may be going on.
-- **One copy for each test file.** Run the real migrations once, then copy the result for each file. In PostgreSQL: `CREATE DATABASE file_7 TEMPLATE migrated`, while nobody is connected to `migrated`. Now files can run at the same time. Logins belong to the whole server, so files that change one take turns.
+- **One copy for each test file.** Run the real migrations once, then copy the result for each file. In PostgreSQL, with invented names: `CREATE DATABASE file_7 TEMPLATE migrated`, while nobody is connected to `migrated`. Now files can run at the same time. Logins belong to the whole server, so files that change one take turns.
 - **No database means failed, never skipped.** Say how to start it. A skipped test looks like a passed one until the mistake is live.
 - **Go in the way a real request does.** Send the form and cookies a browser would send, then look at what was saved. Calling the inner function misses everything in front of it.
 - **Wait for work that goes on after the answer** before you check its result or start the next test.
