@@ -22,7 +22,7 @@ Work that does not need to complete within a user request belongs in a backgroun
 | **At-least-once** | No message loss, may duplicate | Most queues default here; **requires idempotent consumers** |
 | **Exactly-once** | No loss, no duplicates | Extremely hard; approximate with at-least-once + idempotency |
 
-Default to at-least-once and make consumers idempotent.
+Default to at-least-once and make consumers idempotent. Work that runs in the web server after the answer is tried once at best: fine for measuring, never for emails or payments. If it fails, log it, and never let it undo the order or sign-up it came with.
 
 ## Job Design Principles
 
@@ -54,8 +54,18 @@ Producer --> Queue --> Worker(s) --> Success / Failure
 |----------|-------------|
 | **Idempotency key** | Caller provides a unique key; server deduplicates on that key |
 | **Database constraint** | Use unique constraints to prevent duplicate writes |
-| **State check before action** | Verify current state before applying change (check-then-act) |
+| **Check and change in one step** | `UPDATE ... WHERE id = 7 AND status = 'waiting'`, and go on only if one row changed. Checking first and changing later lets two workers through. Save when the job was taken, so one left by a crash is taken again. It may then run twice, so emails and payments also need an idempotency key |
 | **Tombstone/processed flag** | Mark job ID as processed; skip if already marked |
+
+## Say When a Job Stops
+
+A job that never starts writes no error, so nobody hears of it.
+
+- Save the time of each **success**, not only of each start
+- For a job that runs on a schedule, raise the alarm after about three missed runs: 15 minutes for a job that runs every five
+- For a job that waits for work, watch how long the oldest piece has waited: no work is not a fault
+- Send that alarm from another machine. If the server is down, its own alarms are too
+- For a job that must run alone, take the turn in one database step, with a time when it runs out, so a crash doesn't block it for ever. A slow worker can go on after its turn ran out, so each write checks that the turn is still its own
 
 ## Scaling Workers
 
@@ -68,11 +78,9 @@ Producer --> Queue --> Worker(s) --> Success / Failure
 
 | Mistake | Fix |
 |---------|-----|
-| No idempotency on consumers | Add idempotency keys or deduplication checks |
 | Giant payloads in the queue | Store references; fetch data inside the worker |
 | Ignoring the dead letter queue | Alert on DLQ depth; review and reprocess regularly |
-| Unbounded retries | Cap retries (3-5) with exponential backoff, then DLQ |
-| No job timeout | Set max execution time; terminate and re-queue if exceeded |
+| Only errors raise an alarm | Silence must raise one too |
 
 ## Attribution
 **Original** — Datatide, MIT licensed.

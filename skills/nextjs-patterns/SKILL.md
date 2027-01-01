@@ -1,11 +1,11 @@
 ---
 name: Next.js Patterns
-description: "Use when building or reviewing Next.js applications. Covers App Router, Server Components, Server Actions, data fetching, caching, ISR, and middleware patterns."
+description: "Use when building or reviewing Next.js applications. Covers App Router, Server Components, Server Actions, data fetching, caching, ISR, work after the response, and Proxy (formerly middleware)."
 ---
 
 # Next.js Patterns
 
-The App Router defaults to Server Components -- code runs on the server unless you opt in to the client. Understand the boundary and you control performance.
+The App Router defaults to Server Components -- code runs on the server unless you opt in to the client. Understand the boundary and you control performance. Checked against Next.js 16; on an older version, read its own docs.
 
 ## App Router Fundamentals
 
@@ -17,19 +17,35 @@ The App Router defaults to Server Components -- code runs on the server unless y
 
 - Define with `'use server'` directive at the top of a function or file.
 - Use for form submissions, mutations, and revalidation -- replaces API routes for many use cases.
-- Call `revalidatePath()` or `revalidateTag()` after mutations to refresh cached data.
-- Validate inputs with Zod on the server side -- never trust client data.
+- After a mutation, refresh cached data: `updateTag(tag)` when people must see their own change at once, `revalidateTag(tag, 'max')` when the next visitor may still see the old version while the new one is made, or `revalidatePath()`. `revalidateTag` with only the tag is deprecated.
+- Anybody can call a Server Action. Check who it is, what they may do, and their input (e.g. with Zod) inside each one.
 
 ## Data Fetching & Caching
 
-- **`fetch()` in Server Components** is extended with caching: `fetch(url, { next: { revalidate: 60 } })`.
-- **Static by default.** Pages are statically rendered unless they use dynamic functions (`cookies()`, `headers()`, `searchParams`).
-- **ISR:** set `revalidate` to rebuild pages in the background without full redeploy.
+- **`fetch()` isn't cached unless you ask:** `{ cache: 'force-cache' }` or `{ next: { revalidate: 60 } }`, which renews it in the background (ISR). A page without request data can still be built once and stay the same.
+- **With `cacheComponents: true`** (what `create-next-app` recommends), put `'use cache'` and `cacheLife()` on what may be reused. Never on data of one person. What needs the request (cookies, headers, `searchParams`) goes in a component inside `<Suspense>`, or the build can fail.
+- **`cookies()`, `headers()`, `params` and `searchParams` are async:** `await` them.
 
-## Middleware
+## Work After the Response
 
-- `middleware.ts` at the project root runs before routing. Use for auth redirects, geolocation, A/B testing.
-- **Keep middleware lightweight** -- it runs on the Edge Runtime with limited APIs.
+Nobody should wait at a payment for something you only measure. Invented example, in a Server Action:
+
+```ts
+import { after } from 'next/server'
+
+const visitId = (await cookies()).get('visit')?.value
+if (mayMeasure) after(async () => { // what this person allows, decided in one place
+  try { await saveVisit(orderId, visitId) } catch { console.error('visit not saved', { orderId }) } // not the raw error: it can hold personal data
+})
+redirect(paymentUrl) // the work above still runs
+```
+
+Check that your host supports `after`: a Node.js server and Docker do. It is best effort: it isn't tried again, and it's lost if the server stops. Use it for measuring. Emails, orders and payments go in a background job.
+
+## Proxy (Formerly Middleware)
+
+- Since Next.js 16 the file is `proxy.ts`, and `middleware.ts` is deprecated. It runs on Node.js before the route, for redirects, rewrites and headers.
+- **Keep it light,** and never make it the only check of who somebody is: a changed `matcher` can leave a Server Action uncovered.
 
 ## Route Organization
 
@@ -42,9 +58,7 @@ The App Router defaults to Server Components -- code runs on the server unless y
 | Pitfall | Fix |
 |---|---|
 | Adding `'use client'` to entire pages | Move interactivity to leaf components; keep page as Server Component |
-| Fetching in Client Components when Server Components suffice | Fetch on the server, pass data as props |
 | Missing `loading.tsx` causing layout shifts | Add `loading.tsx` or `<Suspense>` boundaries for async content |
-| Not revalidating after Server Action mutations | Call `revalidatePath()` or `revalidateTag()` post-mutation |
 | Large client bundles from barrel exports | Import directly from module paths, not `index.ts` |
 
 ## Attribution

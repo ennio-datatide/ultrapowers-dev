@@ -24,6 +24,7 @@ def create_app(config_name="default"):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    ma.init_app(app)
 
     from .routes.users import users_bp
     app.register_blueprint(users_bp, url_prefix="/api/users")
@@ -35,21 +36,38 @@ def create_app(config_name="default"):
 
 ```python
 from flask import Blueprint, request, jsonify
+from marshmallow import ValidationError
+
+from ..extensions import db, ma
+from ..models.user import User
+
+# The only fields that go in or out. load() refuses any other, such as "is_admin"
+class UserSchema(ma.Schema):
+    id = ma.Integer(dump_only=True)
+    name = ma.String(required=True)
+    email = ma.Email(required=True)
+
+user_schema = UserSchema()
+# A list that anybody can open shows no emails
+public_users_schema = UserSchema(many=True, only=("id", "name"))
 
 users_bp = Blueprint("users", __name__)
 
 @users_bp.route("/", methods=["GET"])
 def list_users():
     users = User.query.all()
-    return jsonify([u.to_dict() for u in users])
+    return jsonify(public_users_schema.dump(users))
 
 @users_bp.route("/", methods=["POST"])
 def create_user():
-    data = request.get_json()
-    user = User(**data)
+    try:
+        data = user_schema.load(request.get_json())
+    except ValidationError as error:
+        return jsonify({"errors": error.messages}), 422
+    user = User(**data)  # safe: only what the schema names
     db.session.add(user)
     db.session.commit()
-    return jsonify(user.to_dict()), 201
+    return jsonify(user_schema.dump(user)), 201
 ```
 
 ### Error Handling and Context
@@ -105,9 +123,12 @@ project/
 
 ## Testing
 
+The people in it are invented.
+
 ```python
 import pytest
 from app import create_app
+from app.extensions import db
 
 @pytest.fixture
 def app():
@@ -122,12 +143,18 @@ def client(app):
     return app.test_client()
 
 def test_list_users(client):
+    client.post("/api/users/", json={"name": "Alice", "email": "alice@example.com"})
     resp = client.get("/api/users/")
     assert resp.status_code == 200
+    assert [set(user) for user in resp.get_json()] == [{"id", "name"}]  # no emails
 
 def test_create_user(client):
-    resp = client.post("/api/users/", json={"name": "Alice"})
+    resp = client.post("/api/users/", json={"name": "Alice", "email": "alice@example.com"})
     assert resp.status_code == 201
+
+def test_create_user_refuses_other_fields(client):
+    resp = client.post("/api/users/", json={"name": "Eve", "email": "eve@example.com", "is_admin": True})
+    assert resp.status_code == 422
 ```
 
 ## Common Pitfalls
@@ -136,7 +163,7 @@ def test_create_user(client):
 |---|---|
 | Circular imports | Use application factory and init extensions without app |
 | Working outside app context | Wrap code in `with app.app_context()` or use `current_app` |
-| No input validation | Use Marshmallow, Pydantic, or webargs for request validation |
+| `User(**request.get_json())` | Anybody can set any column. Load through a schema first |
 | Global app instance in tests | Always use the factory pattern so each test gets a fresh app |
 | Not using blueprints | Organize routes into blueprints early to avoid a monolithic app |
 

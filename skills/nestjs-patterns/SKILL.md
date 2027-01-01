@@ -49,6 +49,10 @@ export class UsersService {
     return this.repo.find();
   }
 
+  findById(id: string): Promise<User | null> {
+    return this.repo.findOneBy({ id });
+  }
+
   create(dto: CreateUserDto): Promise<User> {
     return this.repo.save(this.repo.create(dto));
   }
@@ -67,21 +71,48 @@ class CreateUserDto {
   email: string;
 }
 
-// Global validation pipe
+// Global validation pipe. whitelist drops every field that the DTO doesn't name, such as "role"
 app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 ```
 
-### Guards and Interceptors
+### Authentication
+
+`@nestjs/authentication` (NestJS 12) adds a guard to every route. The token's signature, expiry, issuer and audience are checked before `validate()` runs. That a request has an `Authorization` header proves nothing: anybody can send one. Invented example:
 
 ```typescript
+import { AuthenticationModule, AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from "@nestjs/authentication";
+
 @Injectable()
-export class AuthGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest();
-    return !!request.headers.authorization;
+export class JwtAuth extends JwtBearerProvider<User> {
+  constructor(private readonly users: UsersService, registry: AuthenticationRegistry) {
+    super({ realm: "api" });
+    registry.registerProvider(this);
+  }
+
+  // The token is good. Does this user still exist? null refuses the request.
+  validate({ sub }: JwtClaims) {
+    return sub ? this.users.findById(sub) : null;
   }
 }
 
+// In AppModule's imports. JwtAuth goes in the providers of a module that imports UsersModule.
+AuthenticationModule.forRootAsync({
+  useFactory: () => ({
+    accessToken: {
+      key: process.env.JWT_SECRET!, // at least 32 random bytes, never in the code
+      issuer: "https://api.example.com",
+      audience: "example-app",
+      ttl: "15m",
+    },
+  }),
+})
+```
+
+Open a route to everybody with `@Public()`, one by one. On NestJS 11, write a guard that awaits `JwtService.verifyAsync()` from `@nestjs/jwt` and throws `UnauthorizedException` when it fails.
+
+### Interceptors
+
+```typescript
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {

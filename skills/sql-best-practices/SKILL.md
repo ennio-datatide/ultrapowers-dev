@@ -16,7 +16,7 @@ Every slow query has a missing index or an unnecessary scan. Tell the database *
 ## Indexing
 
 - **Index columns in WHERE, JOIN, and ORDER BY clauses.** Check query plans to verify index usage.
-- **Composite indexes:** put high-selectivity columns first; the leftmost prefix rule applies.
+- **Composite indexes:** columns compared with `=` first, the range or sort column last. The index helps most when the query uses its first columns.
 - **Don't over-index.** Each index slows writes. Remove unused indexes periodically.
 
 ## JOINs & CTEs
@@ -30,24 +30,28 @@ Every slow query has a missing index or an unnecessary scan. Tell the database *
 - **Ranking:** `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` over `PARTITION BY ... ORDER BY ...`.
 - **Deduplication:** `ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC)` then filter to `rn = 1`.
 
+## Rules Over a Stretch of Time
+
+Invented example: "five orders with one card within ten minutes are suspicious", checked every few minutes over the last two days. Done carelessly, an order marked today is unmarked in two days, only because its neighbours fell out of the stretch.
+
+- **Measure from each row's own time,** never from `now()`.
+- **Read wider than you decide.** To judge the last two days, also read the ten minutes before and after them.
+- **Save the decision, its reason and the rule's version.** New facts may change it. Time passing may not.
+- **Test it** by running it twice, and again with a later clock. The answers must be the same.
+- **Try it on real data before it counts.** Run it as a `SELECT` that can't change anything and has a time limit (PostgreSQL: `BEGIN READ ONLY` and `SET LOCAL statement_timeout`), and look at the rows it picks. Are they what you meant?
+
 ## EXPLAIN Analysis
 
 - **PostgreSQL:** `EXPLAIN (ANALYZE, BUFFERS)` -- look for `Seq Scan` on large tables.
 - **MySQL:** `EXPLAIN ANALYZE` (8.0.18+) -- watch for `Full Table Scan`.
 - **SQLite:** `EXPLAIN QUERY PLAN` -- check for `SCAN TABLE` vs `SEARCH TABLE USING INDEX`.
 
-## N+1 Detection
-
-- **Symptom:** one query per row in application code (loop of SELECTs).
-- **Fix:** batch with `WHERE id IN (...)`, use JOINs, or use ORM eager-loading (`include`, `joinedload`).
-
 ## Common Pitfalls
 
 | Pitfall | Fix |
 |---|---|
-| N+1 queries from ORM lazy loading | Eager-load associations or batch fetch |
+| N+1: one query per row, in a loop | `WHERE id IN (...)`, a JOIN, or the ORM's eager loading |
 | Missing index on foreign key columns | Always index FK columns -- JOINs and cascading deletes need them |
-| `SELECT *` in production queries | List explicit columns; enables covering indexes |
 | Implicit type casting in WHERE | Match column types exactly to avoid index bypass |
 | Unbounded queries (no LIMIT) | Always paginate user-facing queries with LIMIT/OFFSET or cursor |
 

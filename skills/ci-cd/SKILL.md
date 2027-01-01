@@ -33,10 +33,13 @@ A good pipeline gives fast, reliable feedback on every change and deploys to pro
 | Technique | Impact |
 |-----------|--------|
 | **Parallelize stages** | Run lint, build, and test concurrently where independent |
-| **Cache dependencies** | Cache package manager downloads and build artifacts between runs |
+| **Cache, then measure** | Keep it only if the whole run gets shorter: fetching a cache can take as long as installing |
 | **Incremental builds** | Only rebuild what changed (monorepo tools, build caches) |
 | **Test splitting** | Distribute test suites across parallel runners |
-| **Fail fast** | Run fastest checks first; abort on first failure |
+| **Fastest checks first** | But let test parts that run side by side all finish, to see everything that is wrong at once |
+| **Build once** | By default, build and test again from the merged commit, and publish that build. Reuse the one from the pull request only if it was made by your own pipeline, from a branch of your own repository and never a stranger's copy, and the job that publishes checks that on the file itself: a signed proof of which pipeline and commit made it (on GitHub, [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), and that the merged code and build settings are identical |
+
+Never drop a test to save time. And look at how a check was passed: GitHub counts a skipped job as a success.
 
 ## Deployment Strategies
 
@@ -48,6 +51,16 @@ A good pipeline gives fast, reliable feedback on every change and deploys to pro
 | **Recreate** | Stop old, start new | Slow (redeploy) | High; causes downtime |
 
 **Default recommendation:** Blue-green for simplicity, canary when you need gradual rollout with metrics validation.
+
+**One small server is enough for no downtime,** if its memory fits both versions for a moment: start the new one next to the old one, wait until its health check answers and a real page opens, and send new visitors to it. Let the old one finish what it is serving, and only then stop it. Keep its scripts and styles reachable for a while: a page that somebody opened before still asks for them. If it never gets healthy, remove it, and nobody noticed.
+
+## Publish One Thing at a Time
+
+1. One topic per branch. If something breaks, you know what it was.
+2. Publish it, then open the real pages people use. Only then publish the next one.
+3. A new rule that decides about people or money runs first on real data, read-only. Look at what it would have done.
+4. Repeat a step by itself only for a failure you know is temporary, a few times. Anything else stops.
+5. A new push may cancel the tests of the one before. Never cancel a deploy halfway.
 
 ## Rollback Principles
 
@@ -63,15 +76,14 @@ A good pipeline gives fast, reliable feedback on every change and deploys to pro
 | Trunk-based development | Short-lived branches (<1 day), merge to main frequently |
 | Feature flags | Decouple deployment from release; ship dark features |
 | No long-lived branches | They rot; merge conflicts grow exponentially with time |
-| CI runs on every push | Every commit gets full pipeline feedback |
+| Tests run on the pull request | Found after the merge, a failure blocks everybody |
 
 ## Common Mistakes
 
 | Mistake | Fix |
 |---------|-----|
-| Pipeline takes >20 minutes | Parallelize, cache, split tests, fail fast |
 | No rollback plan | Automate rollback; test it regularly |
-| Deploying database migrations that break old code | Use expand-contract pattern for schema changes |
+| Outside actions named by version (`@v5`) | Pin the full commit; a version name can be moved to other code |
 | Skipping staging | Always validate in a production-like environment first |
 | Manual deployment steps | Automate everything; manual steps are error-prone and unrepeatable |
 
