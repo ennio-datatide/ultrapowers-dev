@@ -22,7 +22,7 @@ Work that does not need to complete within a user request belongs in a backgroun
 | **At-least-once** | No message loss, may duplicate | Most queues default here; **requires idempotent consumers** |
 | **Exactly-once** | No loss, no duplicates | Extremely hard; approximate with at-least-once + idempotency |
 
-Default to at-least-once and make consumers idempotent. Work that runs in the web server after the answer is at-most-once: fine for measuring, never for emails or payments. If it fails, log it, and never let it undo the order or sign-up it came with.
+Default to at-least-once and make consumers idempotent. Work that runs in the web server after the answer is tried once at best: fine for measuring, never for emails or payments. If it fails, log it, and never let it undo the order or sign-up it came with.
 
 ## Job Design Principles
 
@@ -54,7 +54,7 @@ Producer --> Queue --> Worker(s) --> Success / Failure
 |----------|-------------|
 | **Idempotency key** | Caller provides a unique key; server deduplicates on that key |
 | **Database constraint** | Use unique constraints to prevent duplicate writes |
-| **Check and change in one step** | `UPDATE ... WHERE id = 7 AND status = 'waiting'`, and go on only if one row changed. Checking first and changing later lets two workers through. Save when the job was taken, so one left by a crash is taken again |
+| **Check and change in one step** | `UPDATE ... WHERE id = 7 AND status = 'waiting'`, and go on only if one row changed. Checking first and changing later lets two workers through. Save when the job was taken, so one left by a crash is taken again. It may then run twice, so emails and payments also need an idempotency key |
 | **Tombstone/processed flag** | Mark job ID as processed; skip if already marked |
 
 ## Say When a Job Stops
