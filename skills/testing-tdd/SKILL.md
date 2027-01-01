@@ -39,10 +39,17 @@ Each cycle: 1-5 minutes. Longer means your step is too big.
 | Situation | Approach |
 |-----------|----------|
 | External API / network call | Mock it |
-| Database in unit tests | Mock or in-memory |
-| Database in integration tests | Use real instance |
+| Code that reads or saves in the database | A real one, same version as production (see below) |
 | Pure business logic | No mocks needed |
 | Slow or nondeterministic dependency | Mock it |
+
+## Tests That Need a Database
+
+- **One database for each run.** Start it in Docker and delete it at the end. A run that is killed can't tidy up, so label what you start with its run. The next run deletes what has a label and whose run has ended, and nothing else: another run may be going on.
+- **One copy for each test file.** Run the real migrations once, then copy the result for each file. In PostgreSQL: `CREATE DATABASE file_7 TEMPLATE migrated`, while nobody is connected to `migrated`. Now files can run at the same time. Logins belong to the whole server, so files that change one take turns.
+- **No database means failed, never skipped.** Say how to start it. A skipped test looks like a passed one until the mistake is live.
+- **Go in the way a real request does.** Send the form and cookies a browser would send, then look at what was saved. Calling the inner function misses everything in front of it.
+- **Wait for work that goes on after the answer** before you check its result or start the next test.
 
 ## Red Flags: Your Tests Are Lying
 
@@ -52,6 +59,7 @@ Each cycle: 1-5 minutes. Longer means your step is too big.
 | One line change breaks 20 tests | Too coupled to internals |
 | Tests pass locally, fail in CI | Hidden environment dependency |
 | You mock everything | No integration confidence left |
+| "Passed", with some skipped | Nobody knows if those work |
 | 100% coverage but bugs slip through | Covering lines, not edge cases |
 
 ## Anti-Rationalization Guide
@@ -59,15 +67,12 @@ Each cycle: 1-5 minutes. Longer means your step is too big.
 | Excuse | Reality |
 |--------|---------|
 | "I'll add tests later" | You won't. Write them now. |
-| "Too simple to test" | Simple code calls complex code. Test the boundary. |
 | "Tests slow me down" | Debugging without tests is slower. |
-| "I'll just test manually" | You'll test it once. Automated tests run forever. |
 
 ## Common Mistakes
 
 | Mistake | Fix |
 |---------|-----|
-| Writing tests after the code is done | Write the test first -- it shapes better design |
 | Testing private methods directly | Test through the public interface |
 | Enormous test setup | Extract builders/factories, simplify the scenario |
 | Ignoring flaky tests | Fix or delete immediately -- flaky tests erode trust |

@@ -62,14 +62,34 @@ Start with RBAC. Move to ABAC/ReBAC when RBAC role explosion becomes unmanageabl
 - Rotate secrets on a schedule and immediately after any suspected leak
 - Audit access to secrets — who read what, when
 
+## Privacy Choices: One Judge
+
+People can say no on your page, and their browser can too. Global Privacy Control (`Sec-GPC: 1`) asks you not to sell or share their data, nor use it for ads based on other sites. It doesn't ask you to stop all measuring of your own. If each part of the site decides for itself, one will get it wrong.
+
+- **One function decides** what you may save and who you may tell. Every page, route and job asks it
+- **Not known means no.** Until the server answers, the page loads and shows the least
+- **Ask again right before sending** something to another company. A no may have arrived since
+- What the law asks differs by place. Get that from the law or a lawyer, and write it only in that function
+
+## Packages
+
+Each package is somebody else's code with your permissions. Use few, well-known ones, keep the lockfile in git, and install with `npm ci`. In `.npmrc`:
+
+```ini
+save-exact=true
+ignore-scripts=true
+min-release-age=7
+```
+
+Exact versions, no code run by the install itself, and nothing younger than 7 days, because bad versions are often found within days. Use the current npm: old ones ignore the last line. The wait counts when npm chooses versions (`npm install`, `npm update`). `npm ci` installs what the lockfile already says, so read changes to the lockfile. `ignore-scripts` also skips your own `pre` and `post` scripts (`pretest`, `prebuild`), so call those by name. If a package can't work without its install script, read it, replace that line with `strict-allow-scripts=true`, and list under `allowScripts` in `package.json` every package that has one: `true` for those you allow, `false` for the rest. One that isn't listed stops the install. With `ignore-scripts` on, that list does nothing.
+
+**Security fixes don't wait.** Let only that package skip the wait, and install the repaired version: `npm install some-package@1.2.3 --min-release-age-exclude=some-package`.
+
 ## Common Mistakes
 
 | Mistake | Fix |
 |---------|-----|
-| Rolling custom password hashing | Use bcrypt, scrypt, or argon2 from a trusted library |
 | Storing JWTs in localStorage | Use httpOnly, Secure, SameSite cookies |
-| Checking permissions only in the UI | Enforce authorization server-side on every endpoint |
-| Hardcoding secrets in source code | Use environment variables or a secrets manager |
 | Missing rate limiting on auth endpoints | Rate-limit login, registration, and password reset |
 
 ## Attribution

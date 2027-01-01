@@ -31,10 +31,10 @@ Always emit logs as key-value pairs, never interpolated strings.
 **Bad:** `Error: charge failed for order abc-123 because card was declined`
 
 **Rules:**
-- Include `request_id`, `user_id`, and `service` on every log line
+- Include `request_id` and `service` on every log line, and an internal user id where it helps, never an email
 - Use consistent severity levels: DEBUG, INFO, WARN, ERROR
 - Log at boundaries: incoming requests, outgoing calls, decisions
-- Never log secrets, tokens, or PII
+- Never log secrets, tokens, or personal data. Error messages can contain them too: clean those first
 
 ## Metrics Frameworks
 
@@ -52,6 +52,17 @@ Start with RED for every service endpoint. Add USE for databases, queues, and co
 - Record span attributes: status code, row count, cache hit/miss
 - Sample intelligently — 100% of errors, 1-10% of successes
 
+## Watch From Outside
+
+A site can say "healthy" while its home page never loads.
+
+- **Open the real pages** people arrive on, with a time limit, and check for status 200 and words that only the working page has. An error page is also "something"
+- **Look from another machine.** A server that is down can't send its own alarm
+- **Silence is an alarm.** For each scheduled job, watch the time of its last success, not only its errors
+- **A public check says only well or not well** (200 or 503). The reason goes in the log
+
+Keep this apart from the health check that restarts or replaces a copy. That one only asks if this copy can answer, or one slow page restarts everything.
+
 ## Alerting Principles
 
 | Principle | Detail |
@@ -65,10 +76,8 @@ Start with RED for every service endpoint. Add USE for databases, queues, and co
 
 | Mistake | Fix |
 |---------|-----|
-| Logging unstructured strings | Use structured key-value format consistently |
 | Metrics with unbounded cardinality | Never use user IDs or request IDs as metric labels |
 | No correlation between pillars | Attach `trace_id` to logs and metrics for cross-referencing |
-| Alerting on every error | Set thresholds based on error *rate*, not individual occurrences |
 | Tracing only happy paths | Ensure error paths and timeouts produce spans too |
 
 ## Attribution

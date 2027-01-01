@@ -96,24 +96,24 @@ Never use fixed timeouts. Wait for:
 | Animation interference | Disable CSS animations in test mode |
 | Network variability | Mock external APIs, keep DB local |
 | Parallel test conflicts | Unique users/data per worker |
+| The page changes with the date | Fix the date. Playwright's `page.clock` only changes the browser's clock; the server needs its own setting |
 
 ## CI Integration
 
-- Run E2E tests in a separate pipeline stage (after unit tests pass)
-- Use Playwright's built-in parallelism (`--workers=4`)
-- Capture screenshots and traces on failure
-- Set a reasonable timeout (30s per test max)
-- Retry flaky tests once before failing (`retries: 1`)
+- Test the production build, not the development server: they can behave differently
+- On small CI machines use one worker (`workers: process.env.CI ? 1 : undefined`, as Playwright advises) and split the suite between machines: `--shard=1/3`, `2/3` and `3/3`. Each runs only its part, so all must pass
+- Limit each test (30s) and the whole run (`globalTimeout`)
+- `retries: 1` at most. A test that passes the second time is reported as flaky: find out why, don't count it as fine
+- Keep screenshots and traces of failures
+- On the live site, only look. Tests that sign up, buy or send run against a copy with test keys, or it really charges and sends
 
 ## Common Mistakes
 
 | Mistake | Fix |
 |---------|-----|
 | Testing everything E2E | Only critical paths — unit test the rest |
-| No test isolation | Each test creates its own data and cleans up |
 | Brittle CSS selectors | Use roles, labels, test IDs |
-| Ignoring flaky tests | Fix immediately — flaky tests erode trust |
-| No failure artifacts | Always capture screenshots + traces on failure |
+| Only the page's normal state is tested | Also open it closed, sold out, empty, and on a small phone |
 
 ## Attribution
 

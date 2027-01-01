@@ -48,14 +48,32 @@ Always document *why* you denormalized and *how* consistency is maintained.
 
 ## Migration Safety
 
+While a new version goes live, the old one is still running, and you may have to go back to it. So **the version before must keep working on the new schema**.
+
+`NOT VALID` and `CONCURRENTLY` are PostgreSQL's; other databases have their own ways.
+
 | Operation | Safe Approach |
 |-----------|--------------|
-| Add column | Nullable or with default; never NOT NULL without default |
-| Remove column | Stop reading first, deploy, then drop |
-| Rename column | Add new, copy, migrate readers, drop old |
-| Add index | Concurrently if supported (avoids locking) |
+| Add column | Nullable, or with a fixed default. A default that differs per row (a random id) rewrites the whole table |
+| Fill old rows | In a separate step after the schema change, in small batches, each saved on its own |
+| Make a column required | First every version that runs, or that you may go back to, must always fill it. A default doesn't help code that writes an empty value itself. Then fill old rows, add `CHECK (col IS NOT NULL) NOT VALID`, and `VALIDATE CONSTRAINT` in another step. `NOT VALID` already refuses new empty values |
+| Remove column | First release: stop reading it. Second: if it's required, give it a default, and stop writing it. Third, once you won't go back to the older ones: drop it |
+| Rename column | Add new, write both, copy old rows, move readers, stop writing the old one, and drop it once you won't go back to a version that uses it |
+| Add index | `CREATE INDEX CONCURRENTLY`, in a migration without a transaction. If it fails, drop the invalid index it leaves and try again |
 
-Every migration must be reversible or have a documented rollback plan.
+**Limit how long a schema change may wait and run.** One that waits for a busy table makes everybody behind it wait too, and the site stops. PostgreSQL, invented example:
+
+```sql
+BEGIN;
+SET LOCAL lock_timeout = '5s';       -- give up instead of blocking the site
+SET LOCAL statement_timeout = '20s'; -- longest time for each statement
+ALTER TABLE orders ADD COLUMN gift_note text;
+COMMIT;
+```
+
+If it gives up, nothing has changed: try again at a quieter time. Building an index concurrently takes longer, so don't give it this short `statement_timeout`.
+
+Going back means the old code on the new schema. Undoing a migration can delete what people saved since, so write down beforehand what would be lost.
 
 ## Query Optimization
 
@@ -72,10 +90,8 @@ Every migration must be reversible or have a documented rollback plan.
 | Mistake | Fix |
 |---------|-----|
 | No indexes on foreign keys | Index every FK column |
-| Indexing every column "just in case" | Index based on actual query patterns |
 | Storing money as floating point | Use integer cents or decimal type |
 | DDL without a migration tool | Use versioned, reviewable migration files |
-| Giant transactions locking many rows | Smaller batches, commit frequently |
 
 ## Attribution
 **Original** -- Datatide, MIT licensed.
