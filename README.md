@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Development skills for your coding agent.</strong><br/>
-  Programming languages, frameworks, architecture, testing and AI agents.<br/>
+  What is easy to get wrong: databases, deployments, security, tests and a few frameworks.<br/>
   Companion plugin to <a href="https://github.com/ennio-datatide/ultrapowers">Ultrapowers</a>.
 </p>
 
@@ -30,13 +30,13 @@
 
 ## How It Works
 
-Your agent opens a skill when the work calls for it. A React component, a FastAPI endpoint and a Rust service each have their own, and there is no command to remember. The plugin works alone, or next to [Ultrapowers](https://github.com/ennio-datatide/ultrapowers), which uses these skills in its plans.
+Claude already knows its languages and frameworks. These 13 skills hold what it can still get wrong: lessons from real releases, and facts that changed recently. Your agent opens one when the work calls for it, and there is no command to remember. The plugin works alone, or next to [Ultrapowers](https://github.com/ennio-datatide/ultrapowers), which uses these skills in its plans.
 
 ### Example
 
-> "Refactor our Express API to FastAPI."
+> "Rename a column that the live site uses."
 
-The agent reads the existing code with `express-patterns`, moves it with `python-best-practices` and `fastapi-patterns`, keeps the endpoints consistent with `api-design`, and covers them with tests through `testing-tdd`.
+The agent plans the change with `database-design`, so that the version online keeps working meanwhile, and publishes it in order with `ci-cd`.
 
 ## Installation
 
@@ -63,104 +63,31 @@ claude --plugin-dir ./ultrapowers-dev
 
 ### Verify Installation
 
-Start a new session and ask for something like "build a FastAPI endpoint" or "review this React component". The agent should open the matching skill.
+Start a new session and ask for something like "add a page to this Next.js app" or "plan this database migration". The agent should open the matching skill.
 
 ## What's Inside
 
-### For Any Language
-
 | Skill | What it covers |
 |-------|---------------|
-| `testing-tdd` | TDD cycle, test design, fixtures, mocking, coverage |
-| `error-handling` | Exception/Result patterns, validation, degradation |
-| `design-patterns` | SOLID, DDD, composition, separation of concerns |
-| `architecture` | Monolith, microservices, hexagonal, clean, event-driven |
-| `database-design` | Schema design, migrations, indexing, optimization |
-| `caching` | Cache strategies, invalidation, TTL, write-through |
-| `api-design` | REST/GraphQL conventions, versioning, pagination |
-| `observability` | Structured logging, metrics, distributed tracing |
-| `resilience` | Retries, circuit breakers, timeouts, backoff |
-| `auth-security` | Authentication, authorization, secrets, OWASP |
-| `background-jobs` | Task queues, workers, event-driven, idempotency |
-| `rag-ai` | RAG pipelines, embeddings, vector search, chunking |
-| `ci-cd` | Pipeline design, deployment strategies, rollback |
-| `type-safety` | Type systems, generics, contracts, strict checking |
-
-### Languages
-
-| Skill | Language | Ecosystem |
-|-------|----------|-----------|
-| `typescript-best-practices` | TypeScript | React, Next.js, Vue, Angular, Express, NestJS |
-| `javascript-best-practices` | JavaScript | ES2024+, tooling, project structure |
-| `python-best-practices` | Python | FastAPI, Django, Flask |
-| `rust-best-practices` | Rust | Axum, Actix, Tokio |
-| `go-best-practices` | Go | Gin, Echo, Fiber |
-| `java-best-practices` | Java | Spring Boot, Quarkus |
-| `csharp-best-practices` | C# | ASP.NET, Blazor, EF Core |
-| `php-best-practices` | PHP | Laravel, Symfony |
-| `ruby-best-practices` | Ruby | Rails, Sinatra |
-| `swift-best-practices` | Swift | SwiftUI, UIKit |
-| `kotlin-best-practices` | Kotlin | Spring Boot, Ktor, Compose |
-| `dart-best-practices` | Dart | Flutter |
-| `c-cpp-best-practices` | C / C++ | CMake, systems programming |
-| `sql-best-practices` | SQL | PostgreSQL, MySQL, SQLite |
-
-### Frameworks
-
-| Skill | Framework | Goes well with |
-|-------|-----------|----------------|
-| `fastapi-patterns` | FastAPI |  |
-| `django-patterns` | Django |  |
-| `flask-patterns` | Flask |  |
-| `express-patterns` | Express.js |  |
-| `rails-patterns` | Ruby on Rails |  |
-| `angular-patterns` | Angular |  |
-| `laravel-patterns` | Laravel |  |
-| `nestjs-patterns` | NestJS |  |
-| `nextjs-patterns` | Next.js | [vercel-labs/next-skills](https://github.com/vercel-labs/next-skills) |
-| `spring-boot-patterns` | Spring Boot | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| `supabase-patterns` | Supabase | [supabase/agent-skills](https://github.com/supabase/agent-skills) |
-| `tailwind-patterns` | Tailwind CSS |  |
-
-### AI Agents
-
-| Skill | What it covers |
-|-------|---------------|
-| `agent-loop` | Autonomous tool-calling agent loop |
-| `orchestrator-workers` | Central orchestrator with specialized workers |
-| `dag-workflows` | DAG workflows with shared state and conditional routing |
-| `parallelization` | Fan-out/fan-in, voting, parallel analysis |
-| `multi-agent-debate` | Multi-round debate with judge convergence |
-| `multi-agent-handoffs` | Routing between specialized agents |
-| `tool-calling` | Fundamental LLM tool calling pattern |
-
-### Frontend and Design
-
-| Skill | What it covers |
-|-------|---------------|
-| `frontend-design` | Pages and components with a look of their own |
+| `nextjs-patterns` | Next.js 16: caching, Server Components, Server Actions, Proxy |
 | `react-best-practices` | Performance rules for React and Next.js |
-| `react-patterns` | Component design, hooks, and state |
-| `web-design-guidelines` | A review against Vercel's Web Interface Guidelines |
+| `nestjs-patterns` | NestJS: structure, guards, sign-in |
+| `database-design` | Schema, indexes, and migrations that keep the live version working |
+| `sql-best-practices` | Queries, and rules that hold over a stretch of time |
+| `auth-security` | Sign-in, permissions, secrets, privacy choices, packages |
+| `background-jobs` | Queues, workers, and jobs that two workers must not both take |
+| `ci-cd` | Build once, publish without downtime, one release at a time |
+| `observability` | Logs, metrics, and a check from outside |
+| `testing-tdd` | Test design, and tests that need a database |
+| `e2e-testing` | Browser tests, fixed dates, and runs on CI |
+| `ratatui-patterns` | Terminal apps with Ratatui |
+| `plugin-development` | Plugins for Claude Code: structure, marketplace, versions |
 
-### Terminal Interfaces
+## Coming From 1.x
 
-| Skill | What it covers |
-|-------|---------------|
-| `ratatui-patterns` | Ratatui app architecture (TEA), async event loops, tui-term PTY rendering, pane management, axum co-running, color theming, snapshot testing |
+Version 2.0.0 removed 42 skills: the general ones for languages, frameworks, architecture, AI agent patterns and design. They repeated what current models already know, and their descriptions took room from the skills that help. For design, Ultrapowers works with [Impeccable](https://impeccable.style).
 
-### Plugins
-
-| Skill | What it covers |
-|-------|---------------|
-| `plugin-development` | Plugin structure, skill authoring, marketplace setup, versioning, multi-platform distribution |
-
-### Browser and End-to-End Tests
-
-| Skill | What it covers |
-|-------|---------------|
-| `browser-automation` | Puppeteer, Playwright, headless browsers |
-| `e2e-testing` | End-to-end test strategies, selectors, CI integration |
+To keep using one of them, copy it from [version 1.4.1](https://github.com/ennio-datatide/ultrapowers-dev/tree/1a5e9d2/skills) to `~/.claude/skills/`.
 
 ## Other Skills Worth Installing
 
@@ -197,11 +124,10 @@ Skills live directly in this repository. To contribute:
 
 ## Credits and License
 
-Made by [Ennio Maldonado](https://www.enniomaldonado.com) at [DataTide](https://datatide.io), under the [MIT License](LICENSE), except for the skills below, which keep their own.
+Made by [Ennio Maldonado](https://www.enniomaldonado.com) at [DataTide](https://datatide.io), under the [MIT License](LICENSE), except for the skill below, which keeps its own.
 
 | Skill | Comes from |
 |-------|------------|
-| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills), Apache 2.0, see its `LICENSE.txt` |
-| `react-best-practices`, `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT |
+| `react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT |
 
-`testing-tdd` was inspired by [Superpowers](https://github.com/obra/superpowers), `typescript-best-practices` by Vercel's skills, and the AI agent patterns by Anthropic's [Building effective agents](https://www.anthropic.com/research/building-effective-agents). Skills that come from elsewhere name the version they follow in their own file.
+`testing-tdd` was inspired by [Superpowers](https://github.com/obra/superpowers). Skills that come from elsewhere name the version they follow in their own file.
