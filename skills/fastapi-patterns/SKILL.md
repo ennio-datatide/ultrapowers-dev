@@ -28,7 +28,7 @@ class ItemCreate(BaseModel):
     price: float
     description: str | None = None
 
-async def get_db():
+def get_db():
     db = SessionLocal()
     try:
         yield db
@@ -36,7 +36,7 @@ async def get_db():
         db.close()
 
 @app.post("/items", status_code=201)
-async def create_item(item: ItemCreate, db: Session = Depends(get_db)):
+def create_item(item: ItemCreate, db: Session = Depends(get_db)):
     db_item = Item(**item.model_dump())
     db.add(db_item)
     db.commit()
@@ -103,10 +103,10 @@ def test_create_item(client):
     resp = client.post("/items", json={"name": "Widget", "price": 9.99})
     assert resp.status_code == 201
 
-# For async tests use httpx.AsyncClient
+# For async tests: from httpx import ASGITransport, AsyncClient
 @pytest.mark.anyio
 async def test_async_endpoint():
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         resp = await ac.get("/items")
     assert resp.status_code == 200
 ```

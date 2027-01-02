@@ -16,8 +16,8 @@ Supabase is PostgreSQL with batteries: auth, realtime, storage, and edge functio
 
 ## Auth
 
-- **Use `@supabase/ssr`** for Next.js or `@supabase/auth-helpers-*` for other frameworks.
-- **Server-side client** (`createServerClient()`) reads cookies and validates JWT automatically.
+- **Use `@supabase/ssr`** for server-rendered apps. It replaces the `@supabase/auth-helpers-*` packages.
+- **On the server, check the user with `supabase.auth.getClaims()`.** `createServerClient()` only reads the cookies, and `getSession()` does not verify them, so never authorize with it.
 - **Never trust the client JWT alone** -- RLS policies are the real enforcement layer.
 - **Custom claims** via `raw_app_meta_data` for role-based access.
 

@@ -35,6 +35,7 @@ struct App {
 enum Message {
     Key(KeyEvent),
     SessionUpdated(Session),
+    StateChanged(AppState),
     OutputReceived(String, Vec<u8>),
     Tick,
     Quit,
@@ -251,12 +252,12 @@ Raw mode owns stdout/stderr. All logging must go to files.
 
 ```rust
 use tracing_appender::rolling;
-use tracing_subscriber::fmt;
+use tracing_subscriber::{fmt, prelude::*};
 
-let file_appender = rolling::daily("~/.vigil/logs", "vigil.log");
-fmt::layer()
-    .with_writer(file_appender)
-    .with_ansi(false) // no ANSI in log files
+// log_dir is a full path: Rust does not expand `~`
+let file_appender = rolling::daily(log_dir, "app.log");
+tracing_subscriber::registry()
+    .with(fmt::layer().with_writer(file_appender).with_ansi(false)) // no ANSI in log files
     .init();
 ```
 

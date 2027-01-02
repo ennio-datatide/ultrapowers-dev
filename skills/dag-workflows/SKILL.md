@@ -76,7 +76,7 @@ client = anthropic.AsyncAnthropic()
 
 async def run_node(system: str, prompt: str) -> str:
     resp = await client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
+        model="claude-sonnet-5-6", max_tokens=1024,
         system=system,
         messages=[{"role": "user", "content": prompt}],
     )

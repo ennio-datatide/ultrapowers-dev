@@ -15,7 +15,7 @@ TypeScript adds a structural type system on top of JavaScript. Its power lies in
   ```
 - **Type narrowing with control flow.** Use `typeof`, `in`, and user-defined type guards (`is`) instead of casting with `as`.
 - **`const` assertions** to preserve literal types: `const ROLES = ["admin", "user"] as const`.
-- **`satisfies` operator** (5.0+) to validate a type while preserving the narrower inferred type: `const config = { port: 3000 } satisfies Config`.
+- **`satisfies` operator** (4.9+) to validate a type while preserving the narrower inferred type: `const config = { port: 3000 } satisfies Config`.
 - **Branded types** for nominal safety: `type UserId = string & { __brand: "UserId" }`.
 - **`unknown` over `any`.** Force callers to narrow before use. Reserve `any` for FFI boundaries.
 - **Readonly by default.** Use `Readonly<T>`, `ReadonlyArray<T>`, and `as const` to prevent mutation.

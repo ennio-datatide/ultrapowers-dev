@@ -70,7 +70,7 @@ router.get("/:id", asyncHandler(async (req, res) => {
 // Error middleware (4 args) -- must be last
 app.use((err, req, res, next) => {
   const status = err.statusCode || 500;
-  res.status(status).json({ error: err.message });
+  res.status(status).json({ error: status < 500 ? err.message : 'Internal Server Error' });
 });
 ```
 

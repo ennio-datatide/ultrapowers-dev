@@ -58,14 +58,5 @@ Follows Gradle/Maven conventions. Multiplatform projects add `commonMain`, `jvmM
 | Overusing scope functions | Limit nesting; if more than two chained scope functions, refactor |
 | `GlobalScope` usage | Avoid `GlobalScope`; inject a `CoroutineScope` tied to lifecycle |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Spring Boot (Kotlin) | Yes | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| Ktor | No | Gap -- no official skill |
-| Jetpack Compose | No | Gap -- no official skill |
-| Kotlin Multiplatform | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

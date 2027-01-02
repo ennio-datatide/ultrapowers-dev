@@ -59,14 +59,5 @@ Follow PSR-4 autoloading: namespace maps to directory structure. Use `composer.j
 | Silent type coercion | Strict types + PHPStan at level 8+ catches coercion issues |
 | Global state / singletons | Use dependency injection; avoid `static` methods for stateful logic |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Laravel | No | Gap -- no comprehensive official skill |
-| Symfony | No | Gap -- no official skill |
-| WordPress | No | Gap -- no official skill |
-| Livewire | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

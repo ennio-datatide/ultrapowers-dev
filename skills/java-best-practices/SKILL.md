@@ -59,14 +59,5 @@ Follow the Maven Standard Directory Layout. One public class per file matching t
 | `equals`/`hashCode` mismatch | Always override both together; use records or IDE generation |
 | Thread-unsafe collections | Use `ConcurrentHashMap`, `CopyOnWriteArrayList`, or synchronized wrappers |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Spring Boot | Yes | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| Quarkus | No | Gap -- no official skill |
-| Micronaut | No | Gap -- no official skill |
-| Jakarta EE | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

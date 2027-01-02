@@ -75,7 +75,7 @@ client = anthropic.Anthropic()
 
 def call_agent(system: str, messages: list) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
+        model="claude-sonnet-5-6", max_tokens=1024,
         system=system, messages=messages,
     )
     return resp.content[0].text

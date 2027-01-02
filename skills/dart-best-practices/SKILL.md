@@ -63,14 +63,5 @@ Export public API through barrel files. Keep `lib/src/` private; only `lib/*.dar
 | Mutable state in const constructors | Ensure `const` classes have only `final` fields |
 | Import cycles | Structure code in layers; use dependency injection to break circular imports |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Flutter | Partial | Community skill only; no comprehensive official skill |
-| Dart server (shelf) | No | Gap -- no official skill |
-| Serverpod | No | Gap -- no official skill |
-| Dart Frog | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

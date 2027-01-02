@@ -39,7 +39,7 @@ my-plugin/
 └── CHANGELOG.md              # Recommended — version history
 ```
 
-**Critical:** Only `plugin.json` goes inside `.claude-plugin/`. Skills, agents, hooks, and commands go at the plugin root.
+`plugin.json` and `marketplace.json` go in `.claude-plugin/`. Skills, agents, hooks and commands go at the plugin root.
 
 ## plugin.json Manifest
 
@@ -132,13 +132,11 @@ A marketplace is a GitHub repo with a `marketplace.json` that lists available pl
     {
       "name": "local-plugin",
       "description": "Plugin in same repo",
-      "version": "1.0.0",
       "source": "./"
     },
     {
       "name": "external-plugin",
       "description": "Plugin from another repo",
-      "version": "1.0.0",
       "source": {
         "source": "github",
         "repo": "owner/other-repo"
@@ -196,7 +194,7 @@ Use semantic versioning: `MAJOR.MINOR.PATCH`
 | New features | MINOR | Added a skill, new capability |
 | Bug fixes | PATCH | Fixed typo, improved description |
 
-**Always bump version before pushing.** Claude Code caches plugins — if you change code without bumping version, users won't see updates.
+**If `version` is set, change it in each release.** Users stay on the cached copy until it changes. Set it in `plugin.json` only, and leave it out of the marketplace entry.
 
 ## Multi-Platform Distribution
 
@@ -263,7 +261,6 @@ Windows CMD sees `:` as a label and runs the batch block. Unix bash sees it as a
 | Putting skills inside `.claude-plugin/` | Move to plugin root `skills/` |
 | Missing `description` in SKILL.md frontmatter | Add `description:` field — it controls auto-activation |
 | Not bumping version | Users won't get updates due to caching |
-| `description` at root of marketplace.json | Use `metadata.description` instead |
 | Hardcoded paths in hooks | Use `${CLAUDE_PLUGIN_ROOT}` variable |
 | No validation before push | Always run `claude plugin validate .` |
 

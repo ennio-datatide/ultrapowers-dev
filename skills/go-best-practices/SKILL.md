@@ -59,14 +59,5 @@ Use `internal/` to prevent external imports. Flat package structures are preferr
 | Slice append mutation | Append may or may not allocate; copy if sharing backing arrays |
 | `init()` side effects | Avoid `init()`; use explicit initialization functions |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Gin | No | Gap -- community web framework, no official skill |
-| Echo | No | Gap -- no official skill |
-| Fiber | No | Gap -- no official skill |
-| gRPC-Go | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.
