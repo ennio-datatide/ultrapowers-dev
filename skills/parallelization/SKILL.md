@@ -66,7 +66,7 @@ async def analyze(system: str, text: str) -> str:
     async with SEMAPHORE:
         try:
             resp = await client.messages.create(
-                model="claude-sonnet-4-20250514", max_tokens=512,
+                model="claude-sonnet-5-6", max_tokens=512,
                 system=system,
                 messages=[{"role": "user", "content": text}],
             )
@@ -81,10 +81,8 @@ async def parallel_review(text: str) -> dict:
         "tone": "Analyze the tone. Return JSON: {\"tone\": \"...\", \"appropriate\": true|false}",
     }
 
-    tasks = {name: analyze(prompt, text) for name, prompt in analyzers.items()}
-    results = {}
-    for name, task in tasks.items():
-        results[name] = await task
+    answers = await asyncio.gather(*(analyze(prompt, text) for prompt in analyzers.values()))
+    results = dict(zip(analyzers, answers))
 
     # Filter out failures
     successes = {k: v for k, v in results.items() if not v.startswith("ERROR")}

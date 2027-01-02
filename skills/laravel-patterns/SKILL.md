@@ -91,7 +91,7 @@ class ProcessUpload implements ShouldQueue
         $storage->optimize($this->upload);
     }
 
-    public function retries(): int { return 3; }
+    public int $tries = 3;
 }
 ```
 

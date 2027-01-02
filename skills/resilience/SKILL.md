@@ -52,7 +52,7 @@ HALF-OPEN --[probe fails]--------------> OPEN
 - **Open:** requests fail immediately, no downstream calls
 - **Half-Open:** one probe request allowed; success resets, failure re-opens
 
-Typical config: open after 5 failures in 60 seconds, probe after 30 seconds.
+Typical config: open when half the calls in the last 60 seconds fail (with a minimum number of calls), probe after 30 seconds.
 
 ## Timeouts
 

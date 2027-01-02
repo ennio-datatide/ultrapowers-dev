@@ -15,16 +15,15 @@ Compose small, single-purpose utility classes instead of writing custom CSS. Sta
 
 ## Design Tokens & Theme
 
-- **`tailwind.config.ts`** is your design system. Define colors, spacing, fonts, and breakpoints here -- not in CSS variables.
-  ```typescript
-  theme: {
-    extend: {
-      colors: { brand: { 50: '#eff6ff', 500: '#3b82f6', 900: '#1e3a5f' } },
-      fontFamily: { sans: ['Inter', ...defaultTheme.fontFamily.sans] },
-    },
+- **Tailwind 4 keeps the theme in CSS.** Define colors, fonts and breakpoints with `@theme`; each becomes a utility and a CSS variable.
+  ```css
+  @import "tailwindcss";
+  @theme {
+    --color-brand-500: #3b82f6;
+    --font-sans: "Inter", sans-serif;
   }
   ```
-- **Extend, don't override.** Use `theme.extend` to add values while keeping Tailwind defaults.
+- **A project with `tailwind.config.ts`** is on version 3, or loads the file with `@config`. Follow what the project has; there, add values under `theme.extend`.
 - **Semantic color names** (`brand`, `surface`, `muted`) over raw values (`blue-500`) for maintainability.
 
 ## Responsive Patterns
@@ -55,7 +54,7 @@ Compose small, single-purpose utility classes instead of writing custom CSS. Sta
 |---|---|
 | Overusing `@apply` creating a shadow CSS system | Compose utilities in markup; extract components instead |
 | String interpolation breaking PurgeCSS | Use complete class names (`bg-red-500`), never `bg-${color}-500` |
-| Overriding theme instead of extending | Use `theme.extend` to keep default scale available |
+| Losing the default scale | Add to `@theme`; clear a namespace (`--color-*: initial`) only on purpose |
 | Conflicting utilities (`p-4 p-6`) | Use `tailwind-merge` to resolve conflicts automatically |
 | Giant className strings without organization | Group by concern: layout, spacing, typography, color, state |
 

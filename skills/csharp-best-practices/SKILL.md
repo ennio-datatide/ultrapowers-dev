@@ -60,14 +60,5 @@ Use solution files to group projects. Shared settings go in `Directory.Build.pro
 | Mutable structs | Make structs `readonly`; use `record struct` for value semantics |
 | Missing `ConfigureAwait(false)` in libraries | Use it in library code to avoid capturing `SynchronizationContext` |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| ASP.NET Core | Yes | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| Blazor | Partial | Community skills exist; no comprehensive official skill |
-| EF Core | Yes | [github/awesome-copilot](https://github.com/github/awesome-copilot) |
-| MAUI | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

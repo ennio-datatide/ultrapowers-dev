@@ -57,14 +57,5 @@ For Xcode projects, follow the group-matches-folder convention. SPM packages use
 | Large value type copies | Use copy-on-write semantics or `class` for large shared state |
 | Sendable conformance gaps | Audit types crossing actor boundaries; mark as `@Sendable` or `Sendable` |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| SwiftUI | Yes | [AvdLee/SwiftUI-Agent-Skill](https://github.com/AvdLee/SwiftUI-Agent-Skill) (2.2K stars) |
-| UIKit | No | Gap -- no official skill |
-| Vapor (server-side) | No | Gap -- no official skill |
-| Combine | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.

@@ -64,13 +64,15 @@ The synthesis step is where most orchestrator failures happen. Improve it by:
 ### Concrete Example (Python, Anthropic SDK)
 
 ```python
+import json
+
 import anthropic
 
 client = anthropic.Anthropic()
 
 def call_worker(system_prompt: str, task: str) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=2048,
+        model="claude-sonnet-5-6", max_tokens=2048,
         system=system_prompt,
         messages=[{"role": "user", "content": task}],
     )
@@ -78,7 +80,7 @@ def call_worker(system_prompt: str, task: str) -> str:
 
 # Orchestrator decomposes
 plan_resp = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=2048,
+    model="claude-sonnet-5-6", max_tokens=2048,
     system="You decompose code review tasks. Return JSON: {\"subtasks\": [{\"type\": \"logic\"|\"style\"|\"security\", \"instructions\": \"...\"}]}",
     messages=[{"role": "user", "content": f"Review this diff:\n{diff}"}],
 )
@@ -94,7 +96,7 @@ results = {s["type"]: call_worker(workers[s["type"]], s["instructions"]) for s i
 
 # Synthesize
 final = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=2048,
+    model="claude-sonnet-5-6", max_tokens=2048,
     system="Combine these review findings into a single actionable review. Flag any contradictions.",
     messages=[{"role": "user", "content": json.dumps(results)}],
 )

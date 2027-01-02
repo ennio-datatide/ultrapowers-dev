@@ -93,22 +93,21 @@ def search_docs(query: str, max_results: int = 5) -> str:
 messages = [{"role": "user", "content": "How do I set up authentication?"}]
 
 response = client.messages.create(
-    model="claude-sonnet-4-20250514", max_tokens=1024, tools=tools, messages=messages,
+    model="claude-sonnet-5-6", max_tokens=1024, tools=tools, messages=messages,
 )
 
 # Handle tool calls
 if response.stop_reason == "tool_use":
-    for block in response.content:
-        if block.type == "tool_use":
-            result = search_docs(**block.input)
-            messages.append({"role": "assistant", "content": response.content})
-            messages.append({"role": "user", "content": [
-                {"type": "tool_result", "tool_use_id": block.id, "content": result}
-            ]})
+    # One assistant turn, then every result together in one user turn
+    messages.append({"role": "assistant", "content": response.content})
+    messages.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": block.id, "content": search_docs(**block.input)}
+        for block in response.content if block.type == "tool_use"
+    ]})
 
     # Model interprets the search results
     final = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024, tools=tools, messages=messages,
+        model="claude-sonnet-5-6", max_tokens=1024, tools=tools, messages=messages,
     )
     print(final.content[0].text)
 ```

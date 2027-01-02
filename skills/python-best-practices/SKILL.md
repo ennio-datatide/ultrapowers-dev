@@ -62,7 +62,7 @@ Use the `src/` layout to prevent accidental imports of the source tree. All tool
 
 | Pitfall | Fix |
 |---|---|
-| Mutable default arguments (`def f(items=[])`) | Use `None` and assign inside: `items = items or []` |
+| Mutable default arguments (`def f(items=[])`) | Use `None` and assign inside: `if items is None: items = []` |
 | Bare `except:` swallowing all errors | Catch specific exceptions; at minimum `except Exception` |
 | Circular imports | Move imports inside functions or restructure modules |
 | Not using virtual environments | Always isolate: `uv venv` or `python -m venv .venv` |

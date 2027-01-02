@@ -38,19 +38,6 @@ Modern JavaScript patterns for projects that do not use TypeScript. Covers ES202
 - **Closure gotchas** -- Closures capture variables by reference. In loops, use `const` (block-scoped) or `for...of` to avoid stale references.
 - **Event loop** -- `setTimeout(fn, 0)` does not run immediately; it queues a macrotask. Understand microtasks (promises) vs macrotasks (timers) to avoid race conditions.
 
-## Related Framework Skills
-
-| Framework | Skill |
-|-----------|-------|
-| React | `react-patterns`, `react-best-practices` |
-| Vue | `vue-best-practices` |
-| Angular | `angular-best-practices` |
-| Express | `express-best-practices` |
-| NestJS | `nestjs-best-practices` |
-| Next.js | `nextjs-best-practices` |
-
----
-
 ## Attribution
 
 **Original** -- Datatide, MIT licensed.

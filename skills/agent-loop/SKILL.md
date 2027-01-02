@@ -66,7 +66,7 @@ messages = [{"role": "user", "content": "Find the bug in main.py and explain it.
 
 for _ in range(20):  # turn budget
     response = client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model="claude-sonnet-5-6",
         max_tokens=4096,
         tools=tools,
         messages=messages,

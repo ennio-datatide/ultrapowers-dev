@@ -60,14 +60,5 @@ Gems follow this convention. Applications (especially Rails) use the framework's
 | Mutable default arguments | Use `nil` default with `||=` pattern inside method body |
 | Thread safety | Ruby has a GIL (GVL) but shared mutable state is still unsafe; use `Mutex` or `Concurrent::` classes |
 
-## Related Framework Skills
-
-| Framework | Official Skill? | Link / Status |
-|-----------|----------------|---------------|
-| Ruby on Rails | No | Gap -- no official skill |
-| Sinatra | No | Gap -- no official skill |
-| Hanami | No | Gap -- no official skill |
-| Sidekiq | No | Gap -- no official skill |
-
 ## Attribution
 **Original** -- Datatide, MIT licensed.
